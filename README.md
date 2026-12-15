@@ -87,7 +87,6 @@ No build step, no dependencies — one HTML file.
     │   └── preview.svg                   # README preview artwork
     ├── docs/
     │   └── animation-design-system.md    # motion tokens, rules, vocabulary
-    ├── .github/workflows/static.yml      # GitHub Pages deployment
     └── LICENSE
 
 ## Notes
