@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChronoTask — Every task, in its hour</title>
+<meta name="description" content="ChronoTask keeps your team's work in one timed queue — planned by time, owned by people, finished together.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.toggle('m', !matchMedia('(prefers-reduced-motion: reduce)').matches);</script>
+<style>
+:root{
+  --ground:#f7f5f2; --ink:#1b1b1b; --soft:#8c877d; --faint:#bbbab3; --line:#d2d2d2;
+  --dark:#141414; --white:#ffffff; --status:#008000; --track:#e7e0d2;
+  --sans:"Inter Tight",Helvetica,Arial,sans-serif; --mono:"JetBrains Mono",Courier,monospace;
+  --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-system:cubic-bezier(0.77,0,0.175,1);
+  --r-sm:6px; --r-md:8px; --r-lg:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:25px;letter-spacing:-0.02em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 80px}
+.mono{font-family:var(--mono);font-size:14px;line-height:20px;letter-spacing:-0.02em}
+.soft{color:var(--soft)}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.m [data-enter]{animation:rise .7s var(--ease-out) both;animation-delay:var(--d,0ms)}
+.m .reveal{opacity:0;transform:translateY(8px);transition:opacity .666s var(--ease-system),transform .666s var(--ease-system)}
+.m .reveal.in{opacity:1;transform:none}
+.topbar{padding:24px 0 0}
+.nav{display:flex;align-items:center;justify-content:space-between;background:var(--ink);border-radius:var(--r-lg);padding:10px 12px 10px 20px}
+.nav-left{display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-size:18px}
+.nav-links{display:flex;gap:26px}
+.nav-links a{color:#fff;text-decoration:none;font-family:var(--mono);font-size:14px;letter-spacing:-0.04em;transition:opacity .25s ease}
+.nav-links a:hover{opacity:.55}
+.nav-right{display:flex;align-items:center;gap:20px}
+.login{color:#fff;text-decoration:none;font-family:var(--mono);font-size:14px;letter-spacing:-0.04em;transition:opacity .25s ease}
+.login:hover{opacity:.55}
+.btn{display:inline-block;font-family:var(--mono);font-size:14px;line-height:18px;letter-spacing:-0.04em;border-radius:var(--r-sm);padding:12px 20px;text-decoration:none;border:0;transition:opacity .25s ease,transform .12s var(--ease-out)}
+.btn-dark{background:var(--ink);color:var(--ground)}
+.btn-light{background:#fff;color:var(--ink)}
+.btn:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.btn:hover{opacity:.88}}
+.text-link{color:var(--ink);text-decoration:underline;text-underline-offset:3px;transition:opacity .25s ease}
+.text-link:hover{opacity:.55}
+.hero{padding:96px 0 0;text-align:center}
+.eyebrow{color:var(--soft)}
+h1{font-size:clamp(44px,6.2vw,88px);line-height:1;letter-spacing:-0.03em;font-weight:400;max-width:920px;margin:20px auto 0}
+.caret{display:inline-block;width:.16em;height:.68em;background:var(--ink);border-radius:2px;margin-left:.08em;vertical-align:-.06em;animation:blink 1.5s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.12}}
+.sub{max-width:560px;margin:24px auto 0;color:var(--soft);font-size:18px}
+.hero-actions{margin-top:28px;display:flex;gap:24px;justify-content:center;align-items:center}
+.proof{margin-top:20px;color:var(--soft)}
+.stage{position:relative;max-width:1280px;margin:64px auto 0;background:#ddd5c4;border-radius:80px 80px 8px 8px;padding:56px 56px 72px;overflow:hidden}
+.board{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:20px;text-align:left}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.pills{display:flex;gap:8px}
+.pill{font-family:var(--mono);font-size:14px;line-height:18px;letter-spacing:-0.02em;border:1px solid var(--line);border-radius:50px;padding:8px 16px;color:var(--ink);background:transparent;transition:opacity .25s ease,transform .12s var(--ease-out)}
+.pill.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.pill:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.pill:hover{opacity:.7}}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.col{background:var(--ground);border-radius:var(--r-md);padding:16px}
+.col-head{display:flex;justify-content:space-between;color:var(--ink)}
+.col-head span:last-child{color:var(--soft)}
+.task{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin-top:12px}
+.task.done .t{color:var(--soft);text-decoration:line-through}
+.bar{height:4px;border-radius:50px;background:var(--track);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:50px;background:var(--ink);transform-origin:left center;transform:scaleX(var(--p,0))}
+.m .bar i{transform:scaleX(0);transition:transform .666s var(--ease-system)}
+.m .stage.in .bar i{transform:scaleX(var(--p,0))}
+.live-row{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--soft)}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--ground);font-family:var(--mono);font-size:14px;line-height:24px;text-align:center;flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--soft);animation:pulse 1.2s ease infinite}
+.dot:nth-child(4){animation-delay:.2s;background:var(--faint)}
+.dot:nth-child(5){animation-delay:.4s;background:#d8d5cc}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.float-card{position:absolute;background:#fff;border-radius:var(--r-md);padding:16px 18px;text-align:left;box-shadow:0 1px 0 rgba(27,27,27,.04)}
+.float-left{left:24px;bottom:24px;width:230px}
+.float-right{right:24px;bottom:24px;width:196px;background:var(--dark);color:var(--ground);text-align:center}
+.ringtxt{font-variant-numeric:tabular-nums}
+.marquee{margin-top:88px;background:var(--ink);border-radius:var(--r-md);overflow:hidden;display:flex;align-items:center}
+.mq-track{display:flex;width:max-content;animation:scrollX 35s linear infinite;padding:16px 0}
+.mq-track.paused{animation-play-state:paused}
+.mq-track span{font-family:var(--mono);font-size:14px;color:var(--ground);white-space:nowrap;padding-right:48px}
+@keyframes scrollX{to{transform:translateX(-50%)}}
+.mq-btn{margin-left:auto;background:none;border:0;color:var(--soft);font-family:var(--mono);font-size:14px;padding:0 20px;flex-shrink:0;transition:opacity .25s ease}
+.mq-btn:hover{opacity:.6}
+section{padding:120px 0 0}
+.logos{display:flex;justify-content:space-between;align-items:center;margin-top:28px;flex-wrap:wrap;gap:20px}
+.logos span{color:var(--faint)}
+.manifesto p{font-size:44px;line-height:48px;letter-spacing:-0.02em;text-align:center;max-width:920px;margin:0 auto}
+.manifesto .soft-part{color:var(--soft)}
+.m .manifesto .w{opacity:.14;transition:opacity .55s var(--ease-out);transition-delay:var(--d,0ms)}
+.m .manifesto.in .w{opacity:1}
+.w-s{color:var(--soft)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.h2{font-size:44px;line-height:48px;letter-spacing:-0.02em;font-weight:400}
+.h2 .soft{display:block;color:var(--soft)}
+.body16{font-size:16px;line-height:24px;color:var(--soft);letter-spacing:-0.022em}
+.list-item{border-top:1px solid var(--line);padding:18px 0}
+.list-title{font-size:22px;line-height:28px;letter-spacing:-0.016em}
+.acc-item{display:flex;gap:16px}
+.ind{position:relative;width:16px;flex-shrink:0}
+.acc-bar{position:absolute;left:6px;top:8px;bottom:8px;width:4px;border-radius:50px;background:var(--ink);transform:scaleY(0);transform-origin:top;transition:transform .35s var(--ease-system)}
+.acc-item.open .acc-bar{transform:scaleY(1)}
+.acc-dot{position:absolute;left:4px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--faint);transition:opacity .2s ease}
+.acc-item.open .acc-dot{opacity:0}
+.acc-main{flex:1;min-width:0}
+.acc-btn{width:100%;display:flex;align-items:center;background:none;border:0;padding:0;text-align:left;color:var(--ink);font-size:22px;line-height:28px;letter-spacing:-0.016em;transition:opacity .25s ease}
+.acc-btn:hover{opacity:.6}
+.acc-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease-system)}
+.acc-panel>div{overflow:hidden}
+.acc-item.open .acc-panel{grid-template-rows:1fr}
+.acc-panel p{padding:10px 0 4px}
+.m .acc-panel p{opacity:0;transform:translateY(4px);transition:opacity .25s ease,transform .3s var(--ease-out)}
+.m .acc-item.open .acc-panel p{opacity:1;transform:none;transition-delay:120ms}
+.prompt-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:20px}
+.typed-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px;flex-wrap:wrap}
+.typed{color:var(--soft);font-size:18px;min-height:25px}
+.typed-caret{display:inline-block;width:9px;height:20px;background:var(--ink);vertical-align:-3px;margin-left:2px;border-radius:1px;animation:blink 1.5s ease infinite}
+.plan-status{margin-top:12px;color:var(--soft);opacity:0;transform:translateY(4px);transition:opacity .25s ease,transform .25s var(--ease-out)}
+.plan-status.show{opacity:1;transform:none}
+.tags{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;border-top:1px solid var(--line);padding-top:40px}
+.stat-num{font-size:44px;line-height:48px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.quote{font-size:clamp(30px,4vw,54px);line-height:1.08;letter-spacing:-0.02em;text-align:center;max-width:980px;margin:0 auto}
+.cta{text-align:center}
+.cta h2{font-size:clamp(34px,4vw,54px);line-height:1.05;letter-spacing:-0.02em;font-weight:400}
+.footer{margin-top:120px;background:var(--dark);border-radius:var(--r-md);padding:40px;color:var(--ground)}
+.foot-cols{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.foot-col{display:flex;flex-direction:column;line-height:28px}
+.foot-col a{color:var(--soft);text-decoration:none;font-family:var(--mono);font-size:14px;transition:opacity .25s ease}
+.foot-col a:hover{opacity:.6}
+.foot-head{font-family:var(--mono);font-size:14px;color:var(--ground)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--status);display:inline-block;animation:pulse 2s ease infinite}
+.foot-title{font-size:44px;line-height:48px;letter-spacing:-0.02em;margin-top:40px}
+@media(hover:hover) and (pointer:fine){.lift{transition:transform .25s var(--ease-out),border-color .25s ease}.lift:hover{transform:translateY(-2px)}}
+@media(max-width:900px){
+  .wrap{padding:0 24px}
+  .nav-links{display:none}
+  .split,.stats{grid-template-columns:1fr;gap:40px}
+  .cols{grid-template-columns:1fr}
+  .stage{padding:32px 16px 16px;border-radius:40px 40px 8px 8px}
+  .float-card{position:static;width:auto;margin-top:12px}
+  .manifesto p{font-size:30px;line-height:36px}
+  section{padding-top:80px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .caret,.typed-caret,.dot,.status-dot{animation:none}
+  .mq-track{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <nav class="nav" aria-label="Main">
+      <div class="nav-left">
+        <a class="brand" href="#">
+          <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 9 L16 17 L22 20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+          ChronoTask
+        </a>
+        <div class="nav-links">
+          <a href="#board">Product</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+        </div>
+      </div>
+      <div class="nav-right">
+        <a class="login" href="#">Log in</a>
+        <a class="btn btn-light" href="#cta">Start free trial</a>
+      </div>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <p class="mono eyebrow" data-enter style="--d:0ms">FOR TEAMS AND THE PEOPLE IN THEM</p>
+    <h1 data-enter style="--d:60ms">Every task, in its hour.<span class="caret" aria-hidden="true"></span></h1>
+    <p class="sub" data-enter style="--d:120ms">ChronoTask keeps your team's work in one calm queue — planned by time, owned by people, finished together.</p>
+    <div class="hero-actions" data-enter style="--d:180ms">
+      <a class="btn btn-dark" href="#cta">Start free trial</a>
+      <a class="text-link" href="#board">See a live board</a>
+    </div>
+    <p class="mono proof" data-enter style="--d:240ms">Free for teams up to 10 · No card required</p>
+
+    <div class="stage" id="board" data-enter style="--d:300ms">
+      <div class="board" aria-label="Live ChronoTask board preview">
+        <div class="board-head">
+          <span class="mono">SPRINT 24 · TEAM BOARD</span>
+          <span class="mono soft ringtxt" id="clock">--:--</span>
+          <div class="pills" role="group" aria-label="Board filter">
+            <button class="pill on" type="button">All work</button>
+            <button class="pill" type="button">Mine</button>
+            <button class="pill" type="button">Due today</button>
+          </div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-head mono"><span>TODAY</span><span>3</span></div>
+            <div class="task lift"><p>Ship onboarding checklist</p><p class="mono soft" style="margin-top:6px">Maya · due 11:00</p><div class="bar"><i style="--p:.72"></i></div></div>
+            <div class="task lift"><p>Review launch copy</p><p class="mono soft" style="margin-top:6px">Jonas · due 13:30</p><div class="bar"><i style="--p:.3"></i></div></div>
+          </div>
+          <div class="col">
+            <div class="col-head mono"><span>IN PROGRESS</span><span>2</span></div>
+            <div class="task lift"><p>Design pricing page</p><p class="mono soft" style="margin-top:6px">Priya · focus 25 min</p><div class="bar"><i style="--p:.45"></i></div></div>
+            <div class="task lift"><p>Fix invite email bug</p><p class="mono soft" style="margin-top:6px">Sam · due 16:00</p><div class="bar"><i style="--p:.18"></i></div></div>
+          </div>
+          <div class="col">
+            <div class="col-head mono"><span>DONE</span><span>5</span></div>
+            <div class="task done lift"><p class="t">Weekly standup notes</p><p class="mono soft" style="margin-top:6px">Team · 09:15</p><div class="bar"><i style="--p:1"></i></div></div>
+            <div class="task done lift"><p class="t">Approve Q3 roadmap</p><p class="mono soft" style="margin-top:6px">Maya · 10:40</p><div class="bar"><i style="--p:1"></i></div></div>
+          </div>
+        </div>
+        <p class="live-row mono"><span class="avatar">P</span><span>Priya is typing in Pricing page</span><span class="dot"></span><span class="dot"></span><span class="dot"></span></p>
+      </div>
+      <aside class="float-card float-left" aria-label="This week goals">
+        <p class="mono soft">THIS WEEK</p>
+        <p style="margin-top:8px">Sprint goals</p>
+        <p style="margin-top:8px"><span class="pill on" style="display:inline-block">Ship v2.4</span></p>
+        <p class="soft" style="margin-top:8px">Hiring loop</p>
+      </aside>
+      <aside class="float-card float-right" aria-label="Focus timer">
+        <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true" style="margin:0 auto">
+          <circle cx="36" cy="36" r="30" fill="none" stroke="#3a3a38" stroke-width="5"/>
+          <circle id="focusRing" cx="36" cy="36" r="30" fill="none" stroke="#f7f5f2" stroke-width="5" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="0" transform="rotate(-90 36 36)"/>
+        </svg>
+        <p class="mono ringtxt" id="focusTime" style="margin-top:8px">25:00 · Focus</p>
+      </aside>
+    </div>
+  </header>
+
+  <div class="marquee reveal" aria-label="Plan, focus, ship, review, done">
+    <div class="mq-track" id="mqTrack">
+      <span>PLAN&nbsp;&nbsp;·&nbsp;&nbsp;FOCUS&nbsp;&nbsp;·&nbsp;&nbsp;SHIP&nbsp;&nbsp;·&nbsp;&nbsp;REVIEW&nbsp;&nbsp;·&nbsp;&nbsp;DONE&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span aria-hidden="true">PLAN&nbsp;&nbsp;·&nbsp;&nbsp;FOCUS&nbsp;&nbsp;·&nbsp;&nbsp;SHIP&nbsp;&nbsp;·&nbsp;&nbsp;REVIEW&nbsp;&nbsp;·&nbsp;&nbsp;DONE&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+    </div>
+    <button class="mq-btn" id="mqBtn" type="button" aria-pressed="false">Pause</button>
+  </div>
+
+  <div style="padding-top:72px" class="reveal">
+    <p class="mono soft">Built with productive teams from</p>
+    <div class="logos">
+      <span style="font-weight:700;letter-spacing:.14em">NORTHWIND</span>
+      <span style="font-size:28px">helios</span>
+      <span style="font-weight:700;font-style:italic">Atlas&amp;Co</span>
+      <span style="font-weight:700;letter-spacing:.08em">FERNWAY</span>
+      <span style="font-weight:700;letter-spacing:.36em">ORBITAL</span>
+    </div>
+  </div>
+
+  <section class="manifesto" id="features">
+    <p><span class="w" style="--d:0ms">ChronoTask</span> <span class="w" style="--d:30ms">is</span> <span class="w" style="--d:60ms">task</span> <span class="w" style="--d:90ms">infrastructure</span> <span class="w" style="--d:120ms">for</span> <span class="w" style="--d:150ms">focused</span> <span class="w" style="--d:180ms">teams.</span> <span class="w w-s" style="--d:210ms">It</span> <span class="w w-s" style="--d:240ms">turns</span> <span class="w w-s" style="--d:270ms">a</span> <span class="w w-s" style="--d:300ms">scattered</span> <span class="w w-s" style="--d:330ms">list</span> <span class="w w-s" style="--d:360ms">into</span> <span class="w w-s" style="--d:390ms">a</span> <span class="w w-s" style="--d:420ms">timed</span> <span class="w w-s" style="--d:450ms">queue</span> <span class="w w-s" style="--d:480ms">that</span> <span class="w w-s" style="--d:510ms">every</span> <span class="w w-s" style="--d:540ms">person,</span> <span class="w w-s" style="--d:570ms">project</span> <span class="w w-s" style="--d:600ms">and</span> <span class="w w-s" style="--d:630ms">deadline</span> <span class="w w-s" style="--d:660ms">can</span> <span class="w w-s" style="--d:690ms">share.</span></p>
+  </section>
+
+  <section class="reveal">
+    <div class="split">
+      <div>
+        <h2 class="h2">Task OS<span class="soft">The timed queue for your team</span></h2>
+        <p style="margin-top:20px"><a class="btn btn-dark" href="#cta">Learn more</a></p>
+      </div>
+      <div>
+        <div class="list-item acc-item open">
+          <span class="ind"><span class="acc-bar"></span><span class="acc-dot"></span></span>
+          <div class="acc-main">
+            <button class="acc-btn" type="button" aria-expanded="true">Plan the day</button>
+            <div class="acc-panel"><div><p class="body16">Your work lives in chats, docs and memory. ChronoTask pulls it into one timed queue, with an owner and a deadline on everything.</p></div></div>
+          </div>
+        </div>
+        <div class="list-item acc-item">
+          <span class="ind"><span class="acc-bar"></span><span class="acc-dot"></span></span>
+          <div class="acc-main">
+            <button class="acc-btn" type="button" aria-expanded="false">Focus together</button>
+            <div class="acc-panel"><div><p class="body16">Shared focus blocks keep deep work on the calendar — visible to the team, respected by meetings.</p></div></div>
+          </div>
+        </div>
+        <div class="list-item acc-item">
+          <span class="ind"><span class="acc-bar"></span><span class="acc-dot"></span></span>
+          <div class="acc-main">
+            <button class="acc-btn" type="button" aria-expanded="false">Review without meetings</button>
+            <div class="acc-panel"><div><p class="body16">Comments and approvals live on the task itself. Done is done, in the open.</p></div></div>
+          </div>
+        </div>
+        <div class="list-item acc-item" style="border-bottom:1px solid var(--line)">
+          <span class="ind"><span class="acc-bar"></span><span class="acc-dot"></span></span>
+          <div class="acc-main">
+            <button class="acc-btn" type="button" aria-expanded="false">See the week at a glance</button>
+            <div class="acc-panel"><div><p class="body16">Deadlines, owners and load in one view — so nobody's week quietly overflows.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="split">
+      <div>
+        <p class="mono soft">ASSISTANT · PLAN IN PLAIN WORDS</p>
+        <div class="prompt-card lift" style="margin-top:16px">
+          <p class="typed"><span id="typed">What should the team ship next?</span><span class="typed-caret" aria-hidden="true"></span></p>
+          <div class="typed-row">
+            <span class="mono soft">Sprint · Plan · Assign</span>
+            <button class="btn btn-dark" id="planBtn" type="button" style="padding:10px 16px">Plan it</button>
+          </div>
+          <p class="mono plan-status" id="planStatus" role="status">Today's board is ready — 3 tasks timed, 2 focus blocks set.</p>
+        </div>
+        <div class="tags">
+          <button class="pill on" type="button">This week</button>
+          <button class="pill" type="button">Deep work</button>
+          <button class="pill" type="button">Reviews</button>
+        </div>
+      </div>
+      <div>
+        <h2 class="h2">Focus Studio<span class="soft">Where plans meet deep work</span></h2>
+        <p class="body16" style="margin-top:20px;max-width:480px">Pick an outcome. ChronoTask builds today's board, blocks focus time around meetings, and keeps reviews beside the work.</p>
+        <p style="margin-top:20px"><a class="btn btn-dark" href="#cta">Learn more</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal" id="pricing">
+    <div class="stats">
+      <div><p class="stat-num"><span data-count="31" data-suffix="%">0%</span></p><p class="body16" style="margin-top:8px">less time spent chasing updates</p><p class="mono soft" style="margin-top:8px">TEAMS ON CHRONOTASK — EXAMPLE FIGURE</p></div>
+      <div><p class="stat-num"><span data-count="2.4" data-decimals="1" data-suffix=" hrs">0</span></p><p class="body16" style="margin-top:8px">of focus time protected daily, per person</p><p class="mono soft" style="margin-top:8px">MEDIAN WORKDAY — EXAMPLE FIGURE</p></div>
+      <div><p class="stat-num"><span data-count="92" data-suffix="%">0%</span></p><p class="body16" style="margin-top:8px">of weekly goals finished on time</p><p class="mono soft" style="margin-top:8px">SPRINT 24, PILOT TEAMS — EXAMPLE FIGURE</p></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <p class="quote">“We stopped managing the list and started finishing the day.”</p>
+    <p class="mono soft" style="text-align:center;margin-top:24px">MAYA CHEN · OPERATIONS LEAD, NORTHWIND — EXAMPLE QUOTE</p>
+  </section>
+
+  <section class="cta reveal" id="cta">
+    <h2>Start your first calm week.</h2>
+    <p style="margin-top:28px"><a class="btn btn-dark" href="#">Start free trial</a>&nbsp;&nbsp;<a class="text-link" href="#">Book a demo</a></p>
+  </section>
+
+  <footer class="footer" id="faq">
+    <div class="foot-cols">
+      <div class="foot-col"><span class="foot-head">Product</span><a href="#features">Task OS</a><a href="#board">Focus Studio</a><a href="#pricing">Pricing</a></div>
+      <div class="foot-col"><span class="foot-head">Teams</span><a href="#features">Remote teams</a><a href="#features">Agencies</a><a href="#features">Startups</a></div>
+      <div class="foot-col"><span class="foot-head">Company</span><a href="#">Blog</a><a href="#">Careers</a><a href="#">Security</a></div>
+      <div class="foot-col"><span class="soft mono">© 2026 ChronoTask, Inc.</span><span class="mono" style="margin-top:12px"><span class="status-dot"></span>&nbsp; All systems operational</span></div>
+    </div>
+    <p class="foot-title">The timed queue for busy teams</p>
+  </footer>
+  <div style="height:64px"></div>
+</div>
+
+<script>
+(function(){
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stage = document.querySelector('.stage');
+  function goBars(){ if(stage) stage.classList.add('in'); }
+  if(reduced){ goBars(); } else { requestAnimationFrame(function(){ setTimeout(goBars, 350); }); }
+  var clock = document.getElementById('clock');
+  function tickClock(){
+    var d = new Date(), h = String(d.getHours()).padStart(2,'0'), m = String(d.getMinutes()).padStart(2,'0');
+    if(clock) clock.textContent = h + ':' + m;
+  }
+  tickClock(); setInterval(tickClock, 1000);
+  var remaining = 1500, focusEl = document.getElementById('focusTime'), ring = document.getElementById('focusRing');
+  var CIRC = 188.5;
+  function tickFocus(){
+    var mm = String(Math.floor(remaining/60)).padStart(2,'0'), ss = String(remaining%60).padStart(2,'0');
+    if(focusEl) focusEl.textContent = mm + ':' + ss + ' · Focus';
+    if(ring) ring.style.strokeDashoffset = (CIRC * (1 - remaining/1500)).toFixed(1);
+    remaining = remaining <= 0 ? 1500 : remaining - 1;
+  }
+  if(!reduced){ tickFocus(); setInterval(tickFocus, 1000); }
+  var mqBtn = document.getElementById('mqBtn'), mqTrack = document.getElementById('mqTrack');
+  if(mqBtn && mqTrack){
+    mqBtn.addEventListener('click', function(){
+      var paused = mqTrack.classList.toggle('paused');
+      mqBtn.textContent = paused ? 'Play' : 'Pause';
+      mqBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    });
+  }
+  function countUp(el){
+    var target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.decimals || '0', 10), suf = el.dataset.suffix || '';
+    if(reduced){ el.textContent = target.toFixed(dec) + suf; return; }
+    var t0 = null, dur = 900;
+    function step(t){
+      if(!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(dec) + suf;
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        en.target.classList.add('in');
+        en.target.querySelectorAll('[data-count]').forEach(countUp);
+        io.unobserve(en.target);
+      });
+    }, {threshold: 0.15});
+    document.querySelectorAll('.reveal, .manifesto').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal, .manifesto').forEach(function(el){ el.classList.add('in'); });
+  }
+  document.querySelectorAll('.acc-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.closest('.acc-item');
+      document.querySelectorAll('.acc-item').forEach(function(it){
+        it.classList.remove('open');
+        it.querySelector('.acc-btn').setAttribute('aria-expanded', 'false');
+      });
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    });
+  });
+  ['.pills', '.tags'].forEach(function(sel){
+    var group = document.querySelector(sel);
+    if(!group) return;
+    group.querySelectorAll('.pill').forEach(function(p){
+      p.addEventListener('click', function(){
+        group.querySelectorAll('.pill').forEach(function(x){ x.classList.remove('on'); });
+        p.classList.add('on');
+      });
+    });
+  });
+  var typedEl = document.getElementById('typed');
+  var phrases = ['What should the team ship next?', "Plan today's board in seconds", 'Block focus time around meetings', 'Review the week — done'];
+  var pi = 0, ci = phrases[0].length, deleting = false;
+  function typeStep(){
+    var phrase = phrases[pi];
+    if(!deleting){
+      ci++;
+      if(typedEl) typedEl.textContent = phrase.slice(0, ci);
+      if(ci === phrase.length){ deleting = true; setTimeout(typeStep, 1500); return; }
+      setTimeout(typeStep, 42);
+    } else {
+      ci--;
+      if(typedEl) typedEl.textContent = phrase.slice(0, ci);
+      if(ci === 0){ deleting = false; pi = (pi + 1) % phrases.length; setTimeout(typeStep, 300); return; }
+      setTimeout(typeStep, 18);
+    }
+  }
+  if(!reduced && typedEl){ setTimeout(typeStep, 1800); }
+  var planBtn = document.getElementById('planBtn'), planStatus = document.getElementById('planStatus'), planTimer = null;
+  if(planBtn){
+    planBtn.addEventListener('click', function(){
+      planBtn.textContent = 'Planned';
+      if(planStatus) planStatus.classList.add('show');
+      clearTimeout(planTimer);
+      planTimer = setTimeout(function(){
+        planBtn.textContent = 'Planned';
+        if(planStatus) planStatus.classList.remove('show');
+      }, 2200);
+    });
+  }
+})();
+</script>
+</body>
+</html>
